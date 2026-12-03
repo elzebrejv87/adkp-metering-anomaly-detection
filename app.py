@@ -18,7 +18,9 @@ st.title("⚡ Dashboard Deteksi Anomali Aliran Daya & Susut Non-Teknis")
 st.markdown("""
 **Sistem Metering Transmisi 150 kV — Integrasi Evaluasi Susut & Keselamatan Proses (*Process Safety*)**  
 *Model Unsupervised Machine Learning: Isolation Forest*
+st.markdown("""
 *Penyusun: Farid Azhar - NPM 2506564121 (S2 Teknik Kimia)*
+st.markdown("""
 *Program Studi : Manajemen Keselamatan Proses | Universitas Indonesia*
 """)
 st.divider()
