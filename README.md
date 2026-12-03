@@ -76,3 +76,37 @@ Model tidak hanya menandai titik anomali (`anomaly = -1`), tetapi juga mengklasi
 ---
 
 ## 5. Struktur Repository
+
+```
+├── Metering_Anomaly_Detection.ipynb      # Notebook utama (pra-pemrosesan, Isolation Forest & diagnostik)
+├── metering_transmission_data.csv        # Dataset load profile 15-menit selama 30 hari (2.880 baris)
+├── Images/                               # Folder grafik hasil analisis untuk dokumentasi README
+│   ├── anomali_aliran_daya.png
+│   └── distribusi_skor_isoforest.png
+├── app.py                                # Aplikasi dashboard interaktif Streamlit
+├── requirements.txt                      # Daftar dependensi pustaka Python
+└── README.md                             # Dokumentasi teknis model dan panduan eksekusi
+```
+---
+
+## 6. Cara Menjalankan Kode di Google Colab
+
+1. Klik tombol biru **Open in Colab** di bagian paling atas halaman ini
+2. Pilih Runtime → Run all untuk mengeksekusi seluruh tahapan pelatihan model dan visualisasi deteksi anomali.
+
+---
+
+## 7. Keterbatasan Analisis
+Dataset yang digunakan merupakan data simulasi berbasis fisika kelistrikan untuk menjaga kerahasiaan data transaksi operasional, sehingga ambang batas kontaminasi (contamination rate) perlu dikalibrasi ulang saat diterapkan pada data SCADA/AMR aktual.
+
+Pemisahan antara anomali metering dan Process Safety berbasis aturan (rule-based post-processing) memerlukan konfirmasi hasil uji lapangan (termografi/DGA/uji akurasi) sebagai umpan balik pembaruan model.
+
+---
+
+## 8. Referensi
+1. Liu, F. T., Ting, K. M., & Zhou, Z. H. (2008). Isolation Forest. 2008 Eighth IEEE International Conference on Data Mining, 413–422.
+2. IEC 62053-22:2020. Electricity metering equipment — Particular requirements — Part 22: Static meters for AC active energy (classes 0,1S, 0,2S and 0,5S).
+3. Peraturan Menteri ESDM No. 20 Tahun 2020. Aturan Jaringan Sistem Tenaga Listrik (Grid Code).
+4. Center for Chemical Process Safety (CCPS). Guidelines for Asset Integrity Management.
+
+---
