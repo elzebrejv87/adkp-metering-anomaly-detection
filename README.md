@@ -4,8 +4,8 @@
 [![Open Dashboard](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://metering-anomaly-detection.streamlit.app)
 
 **Mata Kuliah:** Analisa Data dan Keselamatan Proses (ADKP)  
-**Program Studi:** Magister Manajemen Keselamatan Proses — Departemen Teknik Kimia, Universitas Indonesia  
-**Penyusun:** Farid Azhar  
+**Program Studi:** Manajemen Keselamatan Proses — S2Teknik Kimia, Universitas Indonesia  
+**Penyusun:** Farid Azhar - NPM 2506564121
 
 ---
 
