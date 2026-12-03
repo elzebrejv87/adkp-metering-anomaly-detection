@@ -3,14 +3,16 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elzebrejv87/adkp-metering-anomaly-detection/blob/main/Metering_Anomaly_Detection.ipynb)
 [![Open Dashboard](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://metering-anomaly-detection.streamlit.app)
 
-**Mata Kuliah:** Analisa Data dan Keselamatan Proses (ADKP)  
-**Program Studi:** Manajemen Keselamatan Proses — S2 Teknik Kimia, Universitas Indonesia  
-**Penyusun:** Farid Azhar - NPM 2506564121
+- **Penyusun:** Farid Azhar (NPM: 2506564121)
+- **Program Studi:** Manajemen Keselamatan Proses — S2 Teknik Kimia, Universitas Indonesia
+- **Mata Kuliah:** Analisa Data dan Keselamatan Proses (ADKP)
 
 ---
 
 ## 1. Latar Belakang & Tujuan Proyek
+
 Pada sistem penyaluran tenaga listrik tegangan tinggi (150 kV), akurasi pencatatan energi transaksi (`kWh` dan `kVARh` ekspor-impor) sangat krusial untuk menekan angka **susut energi (*transmission losses*)** sekaligus menjaga keandalan keselamatan peralatan Gardu Induk. Penyimpangan profil beban antar fasa maupun selisih antara *Main Meter* dan *Check Meter* dapat bersumber dari dua kondisi berbeda:
+
 1. **Anomali Metering / Susut Non-Teknis:** Degradasi akurasi *Current Transformer* (CT) / *Potential Transformer* (PT), pergeseran polaritas/sudut fasa, atau longgarnya terminasi rangkaian sekunder meter.
 2. **Anomali Keselamatan Proses (*Process Safety*):** Indikasi awal pemanasan lokal (*hot-spot*) akibat resistansi kontak tinggi maupun gejala awal kegagalan isolasi (*incipient insulation fault*) yang berpotensi memicu *internal arcing* dan kebakaran peralatan.
 
@@ -18,7 +20,17 @@ Proyek ini membangun model *unsupervised machine learning* berbasis algoritma **
 
 ---
 
-## 2. Formulasi Matematis & Metode
+## 2. Data & Rekayasa Fitur (*Feature Engineering*)
+
+- **Dataset:** `metering_transmission_data.csv` (2.880 baris × interval 15-menit selama 30 hari pada bay transmisi 150 kV, data sintetik berbasis fisika kelistrikan).
+- **Fitur Utama yang Diekstrak:**
+  - `Current_Unbalance_Pct`: Persentase deviasi maksimum arus fasa $R, S, T$ terhadap arus rata-rata.
+  - `Energy_Delta_Pct`: Selisih persentase energi aktif antara *Main Meter* dan *Check Meter*.
+  - `QP_Ratio`: Rasio daya reaktif terhadap daya aktif ($\text{kVARh} / \text{kWh}$).
+
+---
+
+## 3. Formulasi Matematis & Metode
 
 ### A. Ketidakseimbangan Arus Antar Fasa (*Current Unbalance*)
 Digunakan sebagai indikator awal anomali pembebanan fasa maupun potensi *hot-spot* / gangguan isolasi:
@@ -28,11 +40,12 @@ $$\text{Current Unbalance (\%)} = \frac{\max\left(\vert{}I_R - I_{\text{avg}}\ve
 dengan $I_{\text{avg}} = \frac{I_R + I_S + I_T}{3}$.
 
 ### B. Selisih Neraca Energi (*Main vs Check Meter Delta*)
-Digunakan untuk memantau deviasi kelas akurasi sistem metering transaksi (mengacu batas toleransi kelas akurasi 0,2S / 0,5S):
+Digunakan untuk memantau deviasi kelas akurasi sistem metering transaksi (mengacu batas toleransi kelas akurasi 0,2S / 0,5S sesuai IEC 62053-22):
 
 $$\text{Energy Delta (\%)} = \frac{\text{kWh}_{\text{Main}} - \text{kWh}_{\text{Check}}}{\text{kWh}_{\text{Check}}} \times 100\%$$
 
 ### C. Rasio Daya Reaktif terhadap Daya Aktif ($Q/P$)
+
 $$\text{Q/P Ratio} = \frac{\text{kVARh}_{\text{Main}}}{\text{kWh}_{\text{Main}}}$$
 
 ### D. Algoritma *Isolation Forest*
@@ -40,20 +53,26 @@ $$\text{Q/P Ratio} = \frac{\text{kVARh}_{\text{Main}}}{\text{kWh}_{\text{Main}}}
 
 $$s(x, n) = 2^{-\frac{E(h(x))}{c(n)}}$$
 
-dengan $E(h(x))$ adalah rata-rata panjang lintasan titik $x$ di seluruh pohon, dan $c(n)$ adalah faktor normalisasi rata-rata panjang lintasan pada *Binary Search Tree*. Nilai $s(x, n)$ yang mendekati $1$ mengindikasikan anomali kuat.
+dengan $E(h(x))$ adalah rata-rata panjang lintasan titik $x$ di seluruh pohon, dan $c(n)$ adalah faktor normalisasi rata-rata panjang lintasan pada *Binary Search Tree* ($c(n) = 2H(n-1) - \frac{2(n-1)}{n}$). Nilai $s(x, n)$ yang mendekati $1$ mengindikasikan anomali kuat.
 
 ---
 
-## 3. Struktur Repository
-* `Metering_Anomaly_Detection.ipynb` — Notebook Google Colab berisi pra-pemrosesan data, *feature engineering*, pelatihan model *Isolation Forest*, logika diagnostik lapangan, dan visualisasi *time-series*.
-* `metering_transmission_data.csv` — Dataset simulasi profil beban 15 menitan selama 30 hari (2.880 baris data) pada sistem transaksi 150 kV (non-rahasia / sintetik berbasis fisika kelistrikan).
-* `README.md` — Dokumentasi teknis model dan panduan eksekusi.
+## 4. Hasil Deteksi, Visualisasi & Logika Diagnostik
+
+### A. Visualisasi Deteksi Anomali Aliran Daya & Skor Isolation Forest
+![Deteksi Anomali Aliran Daya](Images/anomali_aliran_daya.png)
+
+![Distribusi Skor Isolation Forest](Images/distribusi_skor_isoforest.png)
+
+### B. Klasifikasi Diagnostik & Rekomendasi Tindak Lanjut
+Model tidak hanya menandai titik anomali (`anomaly = -1`), tetapi juga mengklasifikasikan akar masalah berdasarkan kombinasi fitur fisika:
+
+| Pola Anomali Terdeteksi | Indikasi Teknis Utama | Rekomendasi Tindak Lanjut Lapangan |
+| :--- | :--- | :--- |
+| **`Energy_Delta_Pct` tinggi** ($> \pm 0{,}5\%$) dengan arus fasa seimbang | Pergeseran rasio/polaritas CT-PT atau deviasi kalibrasi meter | **Audit Metering & Susut Non-Teknis:** Verifikasi *wiring* sekunder, uji beban CT/PT, dan komparasi log kejadian meter. |
+| **`Current_Unbalance_Pct` tinggi** ($> 10\%$) atau lonjakan `QP_Ratio` | Pemanasan lokal (*hot-spot*) terminasi atau gejala awal degradasi isolasi | **Inspeksi Process Safety:** Pemindaian termografi inframerah (*thermovision*) klem/bushing dan pengujian DGA (*Dissolved Gas Analysis*). |
+| **Kombinasi keduanya** | Gangguan rangkaian tegangan/arus fasa tunggal (putus *fuse* PT / hubung singkat parsial) | **Prioritas Kritis:** Pemeriksaan fisik segera pada panel marshalling kiosk dan proteksi bay. |
 
 ---
 
-## 4. Cara Menjalankan Kode di Google Colab
-1. Klik tombol biru **Open in Colab** di bagian paling atas halaman ini (atau buka langsung melalui [tautan Google Colab ini](https://colab.research.google.com/github/elzebrejv87/adkp-metering-anomaly-detection/blob/main/Metering_Anomaly_Detection.ipynb)).
-2. Pastikan sel pemuatan data membaca dataset langsung dari repository ini:
-   ```python
-   url_csv = "[https://raw.githubusercontent.com/elzebrejv87/adkp-metering-anomaly-detection/main/metering_transmission_data.csv](https://raw.githubusercontent.com/elzebrejv87/adkp-metering-anomaly-detection/main/metering_transmission_data.csv)"
-   df = pd.read_csv(url_csv)
+## 5. Struktur Repository
